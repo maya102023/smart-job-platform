@@ -1,12 +1,13 @@
 import uuid
 from datetime import datetime
-from sqlalchemy import Column, String, Float, Enum, ForeignKey
+from sqlalchemy import Column, String, Float, Enum, ForeignKey, Boolean, DateTime, Text
 from .. import db
 
 class Application(db.Model):
     """
     Application table:
     Stores applications submitted by JobSeekers to Jobs
+    Can be auto-filled by AI copilot using JobSeeker profile
     """
     __tablename__ = 'applications'
 
@@ -21,10 +22,13 @@ class Application(db.Model):
     status = Column(Enum('pending', 'accepted', 'rejected', name='application_status'), default='pending')
     match_score = Column(Float)  # AI-calculated match score
     cv_file_path = Column(String(255))  # optional if sending a different CV
+    cover_letter = Column(Text)  # optional manual addition
+    auto_applied = Column(Boolean, default=False)  # indicates if AI sent this automatically
 
     # Timestamps
-    applied_at = Column(db.DateTime, default=datetime.utcnow)
-    updated_at = Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    applied_at = Column(DateTime, default=datetime.utcnow)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    ai_processed_at = Column(DateTime)  # timestamp when AI last updated or submitted this application
 
     def __repr__(self):
         return f"<Application {self.application_id} - {self.status}>"

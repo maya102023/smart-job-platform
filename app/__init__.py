@@ -37,6 +37,12 @@ def create_app():
     from .models.application import Application
     from .models.notification import Notification
     from .models.ai_action import AIAction
+    from .models.JobSeekerEducation import JobSeekerEducation
+    from .models.JobSeekerExperience import JobSeekerExperience 
+    from .models.JobSeekerSkills import JobSeekerSkill
+    from .models.JobSeekerProjects import JobSeekerProject
+    
+
 
     # -----------------------------
     # Controllers (optional, for later)

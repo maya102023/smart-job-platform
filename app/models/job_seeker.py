@@ -1,6 +1,6 @@
 import uuid
 from datetime import datetime
-from sqlalchemy import Column, String, Integer, Text, ForeignKey
+from sqlalchemy import Column, String, Integer, Text, Boolean, DateTime, ForeignKey
 from .. import db
 
 class JobSeeker(db.Model):
@@ -24,9 +24,15 @@ class JobSeeker(db.Model):
     experience_years = Column(Integer)
     location = Column(String(255))
 
+    # AI copilot features
+    preferences = Column(Text)  # JSON string for preferred job types, locations, salary, etc.
+    notifications_enabled = Column(Boolean, default=True)
+    auto_apply_enabled = Column(Boolean, default=False)
+    last_ai_run = Column(DateTime)  # last time AI processed this profile
+
     # Timestamps
-    created_at = Column(db.DateTime, default=datetime.utcnow)
-    updated_at = Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    created_at = Column(DateTime, default=datetime.utcnow)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 
     def __repr__(self):
         return f"<JobSeeker {self.full_name}>"

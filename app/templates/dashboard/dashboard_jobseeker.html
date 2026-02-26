@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+
+{% block title %}Job Seeker Dashboard - Job Board{% endblock %}
+
+{% block content %}
+<main class="pt-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+
+        <!-- Stats Overview -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <div class="bg-white rounded-lg shadow p-6">
+                <p class="text-sm text-gray-500">Total Applications</p>
+                <p class="text-2xl font-semibold">{{ total_applications }}</p>
+            </div>
+            <div class="bg-white rounded-lg shadow p-6">
+                <p class="text-sm text-gray-500">Pending Applications</p>
+                <p class="text-2xl font-semibold">{{ pending_applications }}</p>
+            </div>
+            <div class="bg-white rounded-lg shadow p-6">
+                <p class="text-sm text-gray-500">Accepted Applications</p>
+                <p class="text-2xl font-semibold">{{ accepted_applications }}</p>
+            </div>
+        </div>
+
+        <!-- Applications Table -->
+        <div class="bg-white rounded-lg shadow">
+            <div class="p-6 border-b border-gray-200">
+                <h2 class="text-xl font-semibold">Your Applications</h2>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th>Job Title</th>
+                            <th>Company</th>
+                            <th>Applied At</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200">
+                        {% for application in applications %}
+                        <tr>
+                            <td class="px-6 py-4">
+                                {{ application.job.title }}
+                            </td>
+                            <td class="px-6 py-4">
+                               {{ application.job.employer.company_name }}
+                            </td>
+                            <td class="px-6 py-4">
+                               {{ application.applied_at }}
+                            </td>
+                            <td class="px-6 py-4">
+                                {% if application.status == 'pending' %}
+                                    <span class="text-yellow-600 font-semibold">Pending</span>
+                                {% elif application.status == 'reviewing' %}
+                                    <span class="text-blue-600 font-semibold">Reviewing</span>
+                                {% elif application.status == 'accepted' %}
+                                    <span class="text-green-600 font-semibold">Accepted</span>
+                                {% elif application.status == 'rejected' %}
+                                    <span class="text-red-600 font-semibold">Rejected</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="4" class="text-center text-gray-500 py-4">
+                                No applications yet.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</main>
+{% endblock %}
