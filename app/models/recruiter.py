@@ -19,7 +19,7 @@ class Recruiter(db.Model):
     # Profile info
     full_name = Column(String(255), nullable=False)
     phone_number = Column(String(20))
-    company_id = Column(String(36), ForeignKey('companies.company_id'), nullable=False)
+    company_id = Column(String(36), ForeignKey('companies.company_id'), nullable=True)
     position_title = Column(String(255))
 
     # Timestamps

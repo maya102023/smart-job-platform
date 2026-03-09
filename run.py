@@ -1,19 +1,22 @@
-# app/routes.py (or inside run.py if you keep it simple)
 from flask import Flask, render_template, request, redirect, url_for, flash, session
 from datetime import datetime
 
+# --- CREATE FLASK APP INSTANCE ---
 app = Flask(__name__, template_folder="app/templates")
 app.secret_key = "your_secret_key_here"  # needed for session and flash messages
 
-# Dummy users for demonstration (replace with your DB models later)
+# --- Dummy users for demonstration ---
 users = {
     "job_seeker": {"testuser": "password123"},
     "employer": {"employer1": "password456"}
 }
 
+# --- HOME ROUTE ---
 @app.route("/")
 def home():
     return render_template("base.html", current_year=datetime.now().year)
+
+# --- LOGIN ROUTE ---
 
 @app.route("/login", methods=["GET", "POST"])
 def login():
@@ -22,48 +25,36 @@ def login():
         username = request.form.get("username_or_email")
         password = request.form.get("password")
 
-        # Check if user exists
         if username in users.get(user_type, {}) and users[user_type][username] == password:
             session["username"] = username
             session["user_type"] = user_type
             flash("Logged in successfully!", "success")
-            # Redirect based on type
-            if user_type == "job_seeker":
-                return redirect(url_for("home"))  # later change to job seeker dashboard
-            else:
-                return redirect(url_for("home"))  # later change to employer dashboard
+            return redirect(url_for("home"))
         else:
             flash("Invalid username or password", "error")
 
     return render_template("accounts/login.html")
-# ... your existing routes above ...
+
+# --- SIGNUP ROUTES ---
 @app.route("/signup", methods=["GET", "POST"])
 def signup():
-    # For now just a placeholder page
     return render_template("accounts/signup.html")
+
 @app.route("/signup")
 def signup_choice():
     return render_template("accounts/signup.html")
-@app.route('/signup/job_seeker', methods=['GET', 'POST'])
-def signup_job_seeker():
-    if request.method == 'POST':
-        # collect form data
-        full_name = request.form.get('full_name')
-        email = request.form.get('email')
-        password = request.form.get('password')
-        phone_number = request.form.get('phone_number')
-        skills = request.form.get('skills')
-        experience_years = request.form.get('experience_years')
-        location = request.form.get('location')
-        # TODO: save to your database (users + job_seekers)
-        flash("Job seeker account created successfully!", "success")
-        return redirect(url_for('login'))  # redirect to login page
 
-    return render_template('accounts/signup_jobseeker.html')
+# --- REGISTER BLUEPRINTS ---
+from app.controllers.jobseeker_controller import jobseeker_bp
+app.register_blueprint(jobseeker_bp)  # /jobseeker/signup
 
+from app.controllers.employer_controller import employer_bp
+app.register_blueprint(employer_bp)  # /employer/signup
+from app.controllers.auth_controller import auth_bp
+app.register_blueprint(auth_bp)
+# --- DASHBOARDS ---
 @app.route("/dashboard")
 def dashboard_jobseeker():
-    # Mock data for UI testing
     applications = [
         {
             "application_id": "1",
@@ -106,36 +97,26 @@ def dashboard_jobseeker():
         },
     ]
 
-    # Stats
     total_applications = len(applications)
     pending_applications = sum(1 for a in applications if a['status'] == 'pending')
     accepted_applications = sum(1 for a in applications if a['status'] == 'accepted')
 
-    return render_template("dashboard/dashboard_jobseeker.html", applications=applications,
+    return render_template(
+        "dashboard/dashboard_jobseeker.html",
+        applications=applications,
         total_applications=total_applications,
         pending_applications=pending_applications,
         accepted_applications=accepted_applications
     )
-@app.route("/signup/employer", methods=["GET", "POST"])
-def signup_employer():
-    if request.method == 'POST':
-        # collect form data
-        full_name = request.form.get('full_name')
-        email = request.form.get('email')
-        password = request.form.get('password1')  # assuming password1 is the main password field
-        phone_number = request.form.get('phone_number')
-        position_title = request.form.get('position_title')
-        # TODO: save to your database (users + employers)
-        flash("Employer account created successfully!", "success")
-        return redirect(url_for('login'))  # redirect to login page
-
-    return render_template('accounts/signup_employer.html')
 
 @app.route("/dashboard/recruiter")
 def dashboard_recruiter():
     return render_template("dashboard/dashboard_recruiter.html")
- 
- 
+
+
+from app import create_app
+
+app = create_app()
 
 if __name__ == "__main__":
     app.run(debug=True)

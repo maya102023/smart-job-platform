@@ -1,53 +1,36 @@
+# app/__init__.py
 from flask import Flask
 from flask_sqlalchemy import SQLAlchemy
-from flask_migrate import Migrate  # for migrations
+from flask_migrate import Migrate
 
-# Initialize SQLAlchemy (our ORM to handle DB tables)
 db = SQLAlchemy()
-migrate = Migrate()  # initialize migrate globally
+migrate = Migrate()
 
 def create_app():
-    """
-    Factory function to create and configure the Flask app.
-    This allows multiple instances of the app if needed.
-    """
     app = Flask(__name__)
+    app.secret_key = "your_secret_key_here"
 
-    # -----------------------------
-    # Database Configuration
-    # -----------------------------
-    # Replace 'username', 'password', 'smart_job_db' with your MySQL credentials
+    # DB config
     app.config['SQLALCHEMY_DATABASE_URI'] = 'mysql+pymysql://root:Mayamikh123##@localhost/smart_job_db'
     app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
-    # Initialize the database with this app
+    # Init DB and Migrate
     db.init_app(app)
-
-    # Set up Flask-Migrate
     migrate.init_app(app, db)
 
-    # -----------------------------
-    # Import all models so SQLAlchemy knows them
-    # -----------------------------
+    # Import models
     from .models.user import User
     from .models.job_seeker import JobSeeker
-    from .models.recruiter import Recruiter
     from .models.company import Company
-    from .models.job import Job
-    from .models.application import Application
-    from .models.notification import Notification
-    from .models.ai_action import AIAction
-    from .models.JobSeekerEducation import JobSeekerEducation
-    from .models.JobSeekerExperience import JobSeekerExperience 
-    from .models.JobSeekerSkills import JobSeekerSkill
-    from .models.JobSeekerProjects import JobSeekerProject
-    
+    from .models.recruiter import Recruiter
 
+    # Register blueprints
+    from .controllers.jobseeker_controller import jobseeker_bp
+    app.register_blueprint(jobseeker_bp)
 
-    # -----------------------------
-    # Controllers (optional, for later)
-    # -----------------------------
-    # from .controllers import main_controller
-    # app.register_blueprint(main_controller.bp)
+    from .controllers.employer_controller import employer_bp
+    app.register_blueprint(employer_bp)  # now /employer/signup will work
+    from .controllers.auth_controller import auth_bp
+    app.register_blueprint(auth_bp)
 
     return app
