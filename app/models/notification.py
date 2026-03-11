@@ -1,6 +1,6 @@
 import uuid
 from datetime import datetime
-from sqlalchemy import Column, String, Boolean, ForeignKey, Enum
+from sqlalchemy import Column, String, Boolean, ForeignKey, Enum, DateTime
 from .. import db
 
 class Notification(db.Model):
@@ -35,6 +35,13 @@ class Notification(db.Model):
     )
     action_link = Column(String(255), nullable=True)  # e.g., URL or ID to navigate in UI
     is_read = Column(Boolean, default=False)
+
+    # Optional response from job seeker for actionable notifications
+    job_seeker_response = Column(
+        Enum('yes', 'no', name='job_seeker_response_enum'),
+        nullable=True,
+    )
+    responded_at = Column(DateTime, nullable=True)
 
     # Timestamps
     created_at = Column(db.DateTime, default=datetime.utcnow)
